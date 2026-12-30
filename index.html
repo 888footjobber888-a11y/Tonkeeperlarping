@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Wallet UI</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #121214;
+      --surface-2: #1c1c1f;
+      --surface-3: #26262a;
+      --text: #ffffff;
+      --muted: #8e8e93;
+      --border: rgba(255, 255, 255, 0.08);
+      --accent-pill: #f5a362;
+      --accent-blue: #3897f0;
+      --green: #30d158;
+      --red: #ff453a;
+      --glass: rgba(24, 24, 28, 0.72);
+    }
+
+    body.light {
+      --bg: #f2f2f7;
+      --surface: #ffffff;
+      --surface-2: #e5e5ea;
+      --surface-3: #d1d1d6;
+      --text: #000000;
+      --muted: #6e6e73;
+      --border: rgba(0, 0, 0, 0.08);
+      --glass: rgba(255, 255, 255, 0.78);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 14px 16px 104px;
+      position: relative;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:active, .pill:active, .action-btn:active, .token-row:active, .primary-btn:active {
+      transform: scale(0.97);
+    }
+
+    .pill {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent-pill);
+      color: #14100c;
+      font-weight: 700;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .refresh-spinner {
+      display: none;
+      justify-content: center;
+      padding: 6px 0 10px;
+    }
+
+    .refresh-spinner.active {
+      display: flex;
+    }
+
+    .spinner-ring {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(142, 142, 147, 0.25);
+      border-top-color: var(--text);
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .hero {
+      text-align: center;
+      padding: 8px 0 18px;
+      position: relative;
+    }
+
+    .balance-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .balance {
+      font-size: 46px;
+      font-weight: 700;
+      letter-spacing: -1px;
+      line-height: 1.08;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ornament {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #4ea8ff, #112a54 70%, #091224);
+      box-shadow: 0 0 24px rgba(56, 151, 240, 0.45);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .ornament::before {
+      content: "";
+      position: absolute;
+      top: -18px;
+      width: 1.5px;
+      height: 18px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .addr-btn {
+      margin-top: 8px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+
+    .action-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .action-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+    }
+
+    .banner {
+      background: linear-gradient(125deg, #15171d 0%, #0f1628 62%, #123678 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .banner-title {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.3;
+      max-width: 240px;
+    }
+
+    .banner-link {
+      margin-top: 6px;
+      font-size: 14px;
+      color: #c7cbd4;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .banner-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.45);
+      color: #fff;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .card-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      cursor: pointer;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(56, 151, 240, 0.18);
+      color: #6ab4ff;
+    }
+
+    .badge.green {
+      background: rgba(48, 209, 88, 0.16);
+      color: var(--green);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .link-muted {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .token-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .token-row {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .token-row + .token-row {
+      border-top: 1px solid var(--border);
+    }
+
+    .token-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .token-meta-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .token-meta-sub {
+      margin-top: 3px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .token-right {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .token-amount {
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .token-usd {
+      margin-top: 3px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 408px;
+      background: var(--glass);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      z-index: 30;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 22px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+    }
+
+    body.light .nav-btn.active {
+      background: rgba(0, 0, 0, 0.08);
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .detail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .detail-title {
+      text-align: center;
+    }
+
+    .detail-title h2 {
+      margin: 0;
+      font-size: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .detail-title p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .chart-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 190px;
+      display: block;
+    }
+
+    .tf-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .tf-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 0;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tf-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .dual-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .primary-btn {
+      height: 50px;
+      border-radius: 16px;
+      border: none;
+      background: var(--accent-blue);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .secondary-btn {
+      height: 50px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      padding: 18px 16px 28px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .sheet-head h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .wallet-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      height: 46px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 0 14px;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: var(--surface-3);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 100;
+      transition: transform 0.25s ease;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .market-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .browser-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .dapp-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast">Скопировано</div>
+
+  <div class="app">
+    <section id="screenHome" class="screen active">
+      <div class="topbar">
+        <button class="icon-btn" id="btnScan" title="QR-сканер">⛶</button>
+        <button class="pill" id="btnWalletPicker">
+          <span>👛</span>
+          <span id="headerWalletName">scr</span>
+          <span>⌄</span>
+        </button>
+        <div class="top-actions">
+          <button class="icon-btn" id="btnHistory" title="История">🕒</button>
+          <button class="icon-btn" id="btnSettings" title="Настройки">⚙️</button>
+        </div>
+      </div>
+
+      <div id="refreshSpinner" class="refresh-spinner">
+        <div class="spinner-ring"></div>
+      </div>
+
+      <div class="hero">
+        <div class="balance-wrap" id="btnRefreshBalance" title="Обновить">
+          <div class="balance" id="mainBalance">$ 0,02</div>
+          <div class="ornament" aria-hidden="true">💎</div>
+        </div>
+        <div>
+          <button class="addr-btn" id="btnCopyAddr" title="Скопировать адрес">
+            <span id="shortAddress">UQAW...BwLQ</span>
+            <span>⇵</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="actions-grid">
+        <button class="action-btn" data-open="sendSheet">
+          <div class="action-circle">↑</div>
+          <span>Отправить</span>
+        </button>
+        <button class="action-btn" data-open="buySheet">
+          <div class="action-circle">↓</div>
+          <span>Купить</span>
+        </button>
+        <button class="action-btn" data-open="swapSheet">
+          <div class="action-circle">⇅</div>
+          <span>Обменять</span>
+        </button>
+        <button class="action-btn" data-open="stakeSheet">
+          <div class="action-circle">📈</div>
+          <span>Застейкать</span>
+        </button>
+      </div>
+
+      <div class="banner" id="resistanceBanner">
+        <button class="banner-close" id="btnCloseBanner" title="Закрыть">✕</button>
+        <div>
+          <div class="banner-title">Resistance уже здесь — торгуйте, копите Омы, боритесь</div>
+          <div class="banner-link">Вступить ›</div>
+        </div>
+        <div style="font-size:38px;">🛡️</div>
+      </div>
+
+      <div class="card-row" data-open="rewardsSheet">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:22px;">Ω</span>
+          <span style="font-weight:600;">Награды за активность</span>
+          <span class="badge">НОВОЕ</span>
+        </div>
+        <span style="color:var(--muted);">›</span>
+      </div>
+
+      <div class="section-head">
+        <span>Крипто ›</span>
+        <button class="link-muted" data-open="manageTokensSheet">Управление 🎛️</button>
+      </div>
+
+      <div class="token-list" id="homeTokenList"></div>
+    </section>
+
+    <section id="screenToken" class="screen">
+      <div class="detail-header">
+        <button class="icon-btn" id="btnBackFromToken">‹</button>
+        <div class="detail-title">
+          <h2 id="detailName">Tether USD <span class="badge">TON</span></h2>
+          <p id="detailNetwork">TON</p>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" data-open="settingsSheet">⚙️</button>
+          <button class="icon-btn" id="btnToggleFav">☆</button>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
+        <div id="detailIcon"></div>
+        <span class="badge green" id="detailApyBadge" style="display:none;"></span>
+      </div>
+
+      <div class="balance" id="detailPrice">$0,999</div>
+      <div id="detailChange" style="margin:6px 0 14px;font-size:15px;font-variant-numeric:tabular-nums;"></div>
+
+      <div class="chart-box">
+        <svg id="chartSvg" class="chart-svg" viewBox="0 0 360 190"></svg>
+      </div>
+
+      <div class="tf-row" id="tfRow">
+        <button class="tf-btn" data-tf="Ч">Ч</button>
+        <button class="tf-btn active" data-tf="Д">Д</button>
+        <button class="tf-btn" data-tf="Н">Н</button>
+        <button class="tf-btn" data-tf="М">М</button>
+        <button class="tf-btn" data-tf="6М">6М</button>
+        <button class="tf-btn" data-tf="Г">Г</button>
+      </div>
+
+      <div class="section-head"><span>Ваш баланс</span></div>
+      <div class="card-row" style="cursor:default;">
+        <div>
+          <div style="font-weight:700;font-size:17px;" id="detailBalanceAmt">0,000833 USD₮</div>
+          <div style="color:var(--muted);font-size:13px;" id="detailBalanceUsd">&lt; $0,01</div>
+        </div>
+        <span class="badge" id="detailChainTag">TON</span>
+      </div>
+
+      <div class="dual-actions">
+        <button class="primary-btn" id="detailBuyBtn">Купить</button>
+        <button class="secondary-btn" id="detailSellBtn">Продать</button>
+      </div>
+    </section>
+
+    <section id="screenTrading" class="screen">
+      <div class="topbar">
+        <h2 style="margin:0;">Трейдинг</h2>
+        <button class="icon-btn" data-open="swapSheet">⇅</button>
+      </div>
+      <div id="tradingList"></div>
+    </section>
+
+    <section id="screenBrowser" class="screen">
+      <div class="topbar">
+        <h2 style="margin:0;">Браузер</h2>
+        <button class="icon-btn" id="btnBrowserSearch">🔍</button>
+      </div>
+      <div class="field">
+        <input id="browserQuery" placeholder="Поиск dApp или адрес..." />
+      </div>
+      <div class="browser-grid" id="browserGrid"></div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home">
+      <span>👛</span>
+      <span>Кошелёк</span>
+    </button>
+    <button class="nav-btn" data-tab="trading">
+      <span>📈</span>
+      <span>Трейдинг</span>
+    </button>
+    <button class="nav-btn" data-tab="browser">
+      <span>🧭</span>
+      <span>Браузер</span>
+    </button>
+  </nav>
+
+  <!-- Wallet List Sheet -->
+  <div class="sheet-backdrop" id="walletsSheet">
+    <div class="sheet">
+      <div class="sheet-head">
+        <button class="secondary-btn" style="height:36px;padding:0 14px;font-size:14px;" id="btnEditWallets">Изменить</button>
+        <h3>Список кошельков</h3>
+        <button class="icon-btn" data-close="walletsSheet">✕</button>
+      </div>
+      <div id="walletsListContainer"></div>
+      <button class="primary-btn" style="width:100%;margin-top:8px;" id="btnAddWallet">+ Добавить кошелёк</button>
+    </div>
+  </div>
+
+  <!-- Send Sheet -->
+  <div class="sheet-backdrop" id="sendSheet">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>Отправить</h3>
+        <button class="icon-btn" data-close="sendSheet">✕</button>
+      </div>
+      <div class="field">
+        <label>Актив</label>
+        <select id="sendToken" onchange="updateSendAvail()"></select>
+      </div>
+      <div class="field">
+        <label>Адрес получателя</label>
+        <input id="sendAddress" placeholder="UQ... или 0x..." />
+      </div>
+      <div class="field">
+        <label>Сумма (<span id="sendAvail">Доступно: 0</span>)</label>
+        <div style="display:flex;gap:8px;">
+          <input id="sendAmount" type="number" step="any" placeholder="0,00" />
+          <button class="secondary-btn" style="width:84px;height:46px;" onclick="setMaxSend()">MAX</button>
+        </div>
+      </div>
+      <button class="primary-btn" style="width:100%;" onclick="submitSend()">Отправить</button>
+    </div>
+  </div>
+
+  <!-- Buy Sheet -->
+  <div class="sheet-backdrop" id="buySheet">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>Купить</h3>
+        <button class="icon-btn" data-close="buySheet">✕</button>
+      </div>
+      <div class="field">
+        <label>Актив</label>
+        <select id="buyToken"></select>
+      </div>
+      <div class="field">
+        <label>Сумма в USD</label>
+        <input id="buyUsdAmount" type="number" step="any" value="100" />
+      </div>
+      <button class="primary-btn" style="width:100%;" onclick="submitBuy()">Купить мгновенно</button>
+    </div>
+  </div>
+
+  <!-- Swap Sheet -->
+  <div class="sheet-backdrop" id="swapSheet">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>Обменять</h3>
+        <button class="icon-btn" data-close="swapSheet">✕</button>
+      </div>
+      <div class="field">
+        <label>Отдаёте</label>
+        <select id="swapFrom"></select>
+      </div>
+      <div class="field">
+        <label>Получаете</label>
+        <select id="swapTo"></select>
+      </div>
+      <div class="field">
+        <label>Сумма</label>
+        <input id="swapAmount" type="number" step="any" placeholder="10" />
+      </div>
+      <button class="primary-btn" style="width:100%;" onclick="submitSwap()">Обменять</button>
+    </div>
+  </div>
+
+  <!-- Stake Sheet -->
+  <div class="sheet-backdrop" id="stakeSheet">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>Застейкать</h3>
+        <button class="icon-btn" data-close="stakeSheet">✕</button>
+      </div>
+      <div class="field">
+        <label>Пул</label>
+        <select id="stakePool">
+          <option value="gram">GRAM — 12,58% APY</option>
+          <option value="eth">ETH — 2,3% APY</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Сумма</label>
+        <input id="stakeAmount" type="number" step="any" placeholder="1" />
+      </div>
+      <button class="primary-btn" style="width:100%;" onclick="submitStake()">Застейкать</button>
+    </div>
+  </div>
+
+  <!-- History Sheet -->
+  <div class="sheet-backdrop" id="historySheet">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>История операций</h3>
+        <button class="icon-btn" data-close="historySheet">✕</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- Settings Sheet -->
+  <div class="sheet-backdrop" id="settingsSheet">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>Настройки</h3>
+        <button class="icon-btn" data-close="settingsSheet">✕</button>
+      </div>
+      <div class="field">
+        <label>Валюта отображения</label>
+        <select id="currencySelect" onchange="changeCurrency(this.value)">
+          <option value="USD">USD ($)</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="RUB">RUB (₽)</option>
+        </select>
+      </div>
+      <div class="card-row" onclick="toggleHideBalance()">
+        <span>Скрывать балансы</span>
+        <span id="hideBalanceState">Выкл</span>
+      </div>
+      <div class="card-row" onclick="toggleTheme()">
+        <span>Светлая тема</span>
+        <span id="themeState">Выкл</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Tokens Sheet -->
+  <div class="sheet-backdrop" id="manageTokensSheet">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>Управление активами</h3>
+        <button class="icon-btn" data-close="manageTokensSheet">✕</button>
+      </div>
+      <div id="manageTokensList"></div>
+    </div>
+  </div>
+
+  <!-- Rewards Sheet -->
+  <div class="sheet-backdrop" id="rewardsSheet">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>Награды за активность</h3>
+        <button class="icon-btn" data-close="rewardsSheet">✕</button>
+      </div>
+      <p style="color:var(--muted);line-height:1.5;">
+        Выполняйте свопы, держите GRAM в стейкинге и участвуйте в сезоне Resistance, чтобы накапливать Омы.
+      </p>
+      <button class="primary-btn" style="width:100%;" onclick="claimReward()">Забрать бонус +10 Ω</button>
+    </div>
+  </div>
+
+  <script>
+    const CURRENCY_RATE = { USD: 1, EUR: 0.92, RUB: 95 };
+    const CURRENCY_SYM = { USD: '$', EUR: '€', RUB: '₽' };
+
+    /**
+     * Единый хелпер форматирования чисел без сокращений (1K / 1M / 1B):
+     * разделитель тысяч — пробел, десятичный разделитель — запятая.
+     */
+    function formatSpaceNumber(val, decimals = null) {
+      const num = Number(val);
+      if (!Number.isFinite(num)) return '0';
+      const sign = num < 0 ? '-' : '';
+      const abs = Math.abs(num);
+      let fixedStr;
+      if (typeof decimals === 'number') {
+        fixedStr = abs.toFixed(decimals);
+      } else {
+        fixedStr = String(abs);
+        if (fixedStr.includes('e') || fixedStr.includes('E')) {
+          fixedStr = abs.toFixed(8).replace(/\.?0+$/, '');
+        }
+      }
+      const parts = fixedStr.split('.');
+      const intFormatted = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      const fracPart = parts[1] !== undefined ? parts[1] : '';
+      if (typeof decimals === 'number') {
+        return decimals > 0 ? `${sign}${intFormatted},${fracPart}` : `${sign}${intFormatted}`;
+      }
+      return fracPart ? `${sign}${intFormatted},${fracPart}` : `${sign}${intFormatted}`;
+    }
+
+    /**
+     * Единый хелпер форматирования валюты с пробелами между тысячами и запятой.
+     */
+    function formatCurrencySpace(usdVal, currency = state.currency, decimals = null) {
+      if (state.hideBalance) return '••••';
+      const rate = CURRENCY_RATE[currency] || 1;
+      const sym = CURRENCY_SYM[currency] || '$';
+      const converted = Number(usdVal) * rate;
+      let dec = decimals;
+      if (dec === null) {
+        const abs = Math.abs(converted);
+        dec = (abs > 0 && abs < 0.01) ? 6 : 2;
+      }
+      return `${sym}${formatSpaceNumber(converted, dec)}`;
+    }
+
+    const TOKENS = {
+      gram: {
+        id: 'gram',
+        name: 'Gram',
+        symbol: 'GRAM',
+        network: 'TON',
+        price: 0.688,
+        change: -1.48,
+        apy: '12,58% APY',
+        emoji: '💎',
+        color: '#2997ff'
+      },
+      usdt: {
+        id: 'usdt',
+        name: 'Tether USD',
+        symbol: 'USD₮',
+        network: 'TON',
+        price: 0.999,
+        change: -0.02,
+        apy: '',
+        emoji: '₮',
+        color: '#26a17b'
+      },
+      eth: {
+        id: 'eth',
+        name: 'Ethereum',
+        symbol: 'ETH',
+        network: 'Ethereum',
+        price: 1591.25,
+        change: 2.68,
+        apy: '2,3% APY',
+        emoji: 'Ξ',
+        color: '#627eea'
+      }
+    };
+
+    const state = {
+      currency: 'USD',
+      hideBalance: false,
+      lightTheme: false,
+      editWallets: false,
+      activeWalletId: 'scr',
+      activeTokenId: 'usdt',
+      activeTimeframe: 'Д',
+      favorites: { gram: false, usdt: true, eth: false },
+      visibleTokens: { gram: true, usdt: true, eth: true },
+      wallets: [
+        {
+          id: 'w5',
+          name: 'Кошелёк',
+          badge: 'W5',
+          emoji: '₽',
+          address: 'UQB1234567890ABCDEFW5',
+          balances: { gram: 0, usdt: 0, eth: 0 }
+        },
+        {
+          id: 'cannibal',
+          name: 'каннибализм',
+          badge: 'MULTICHAIN',
+          emoji: '$',
+          address: 'UQCA9876543210MULTI',
+          balances: { gram: 1.0465, usdt: 0, eth: 0 }
+        },
+        {
+          id: 'scr',
+          name: 'scr',
+          badge: 'MULTICHAIN',
+          emoji: '👛',
+          address: 'UQAW999888777666BwLQ',
+          balances: { gram: 0.0295, usdt: 0.000833, eth: 0 }
+        },
+        {
+          id: 'hakfo',
+          name: 'Hakfojebtisign8384jx...',
+          badge: 'MULTICHAIN',
+          emoji: '✋',
+          address: 'UQDA111222333444HAKF',
+          balances: { gram: 0, usdt: 0, eth: 0 }
+        }
+      ],
+      history: [
+        { title: 'Получено USD₮', amount: '+0,000833 USD₮', time: 'Сегодня, 06:26' },
+        { title: 'Стейкинг GRAM', amount: '12,58% APY', time: 'Вчера, 21:10' }
+      ]
+    };
+
+    function formatMoney(usdVal, decimals = null) {
+      return formatCurrencySpace(usdVal, state.currency, decimals);
+    }
+
+    function shortAddr(addr) {
+      return addr.length > 10 ? `${addr.slice(0, 4)}...${addr.slice(-4)}` : addr;
+    }
+
+    function getActiveWallet() {
+      return state.wallets.find(w => w.id === state.activeWalletId) || state.wallets[0];
+    }
+
+    function getWalletTotalUsd(w) {
+      return Object.keys(TOKENS).reduce((sum, k) => sum + (w.balances[k] || 0) * TOKENS[k].price, 0);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function openSheet(id) {
+      if (id === 'walletsSheet') renderWalletsSheet();
+      if (id === 'sendSheet') populateTokenSelects('sendToken');
+      if (id === 'buySheet') populateTokenSelects('buyToken');
+      if (id === 'swapSheet') {
+        populateTokenSelects('swapFrom');
+        populateTokenSelects('swapTo', 'gram');
+      }
+      if (id === 'historySheet') renderHistory();
+      if (id === 'manageTokensSheet') renderManageTokens();
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeSheet(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function renderHome() {
+      const w = getActiveWallet();
+      document.getElementById('headerWalletName').textContent = w.name;
+      document.getElementById('shortAddress').textContent = shortAddr(w.address);
+
+      const totalUsd = getWalletTotalUsd(w);
+      const balEl = document.getElementById('mainBalance');
+      if (state.hideBalance) {
+        balEl.textContent = '••••••';
+      } else {
+        const rate = CURRENCY_RATE[state.currency] || 1;
+        const sym = CURRENCY_SYM[state.currency] || '$';
+        const converted = totalUsd * rate;
+        const formatted = formatSpaceNumber(converted, 2);
+        const [whole, cents] = formatted.split(',');
+        balEl.textContent = `${sym} ${whole},${cents || '00'}`;
+      }
+
+      const keys = ['gram', 'usdt', 'eth'].filter(k => state.visibleTokens[k]);
+      const listEl = document.getElementById('homeTokenList');
+      listEl.innerHTML = keys.map(k => {
+        const t = TOKENS[k];
+        const bal = w.balances[k] || 0;
+        const usd = bal * t.price;
+        const sign = t.change >= 0 ? '+' : '';
+        const cls = t.change >= 0 ? 'pos' : 'neg';
+        const balText = state.hideBalance ? '••••' : formatSpaceNumber(bal);
+        const priceText = state.hideBalance ? '••••' : formatCurrencySpace(t.price, state.currency, k === 'eth' ? 2 : 3);
+        return `
+          <button class="token-row" onclick="openTokenDetail('${k}')">
+            <div class="token-left">
+              <div style="width:42px;height:42px;border-radius:50%;background:${t.color};display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff;">
+                ${t.emoji}
+              </div>
+              <div>
+                <div class="token-meta-top">
+                  <span>${t.symbol}</span>
+                  ${t.apy ? `<span class="badge green">${t.apy}</span>` : `<span class="badge">${t.network}</span>`}
+                  <span style="color:#4da3ff;font-size:13px;">✔</span>
+                </div>
+                <div class="token-meta-sub">
+                  <span>${priceText}</span>
+                  <span class="${cls}">${sign}${formatSpaceNumber(t.change, 2)}%</span>
+                </div>
+              </div>
+            </div>
+            <div class="token-right">
+              <div class="token-amount">${balText}</div>
+              <div class="token-usd">${formatMoney(usd)}</div>
+            </div>
+          </button>
+        `;
+      }).join('') || '<div style="padding:20px;text-align:center;color:var(--muted);">Все токены скрыты</div>';
+    }
+
+    function renderWalletsSheet() {
+      const wrap = document.getElementById('walletsListContainer');
+      wrap.innerHTML = state.wallets.map(w => {
+        const active = w.id === state.activeWalletId;
+        const usd = getWalletTotalUsd(w);
+        return `
+          <div class="wallet-item" onclick="selectWallet('${w.id}')">
+            <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+              <div style="width:40px;height:40px;border-radius:50%;background:var(--surface-3);display:grid;place-items:center;font-weight:700;">${w.emoji}</div>
+              <div>
+                <div style="display:flex;align-items:center;gap:6px;font-weight:600;">
+                  <span>${w.name}</span>
+                  <span class="badge ${w.badge === 'W5' ? 'green' : ''}">${w.badge}</span>
+                </div>
+                <div style="color:var(--muted);font-size:13px;">${formatMoney(usd, 2)}</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              ${active ? '<span style="color:#4da3ff;font-weight:700;">✓</span>' : ''}
+              ${state.editWallets && state.wallets.length > 1 ? `<button class="icon-btn" style="width:32px;height:32px;" onclick="event.stopPropagation();deleteWallet('${w.id}')">🗑</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectWallet(id) {
+      if (state.editWallets) return;
+      state.activeWalletId = id;
+      closeSheet('walletsSheet');
+      renderHome();
+      showToast('Кошелёк переключён');
+    }
+
+    function deleteWallet(id) {
+      state.wallets = state.wallets.filter(w => w.id !== id);
+      if (state.activeWalletId === id) state.activeWalletId = state.wallets[0].id;
+      renderWalletsSheet();
+      renderHome();
+    }
+
+    function openTokenDetail(id) {
+      state.activeTokenId = id;
+      const t = TOKENS[id];
+      const w = getActiveWallet();
+      const bal = w.balances[id] || 0;
+
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screenToken').classList.add('active');
+      document.querySelector('.bottom-nav').style.display = 'none';
+
+      document.getElementById('detailName').innerHTML = `${t.name} <span style="color:#4da3ff;font-size:15px;">✔</span>`;
+      document.getElementById('detailNetwork').textContent = t.network;
+      document.getElementById('detailIcon').innerHTML = `<div style="width:52px;height:52px;border-radius:50%;background:${t.color};display:grid;place-items:center;font-size:24px;color:#fff;font-weight:700;">${t.emoji}</div>`;
+      const apyEl = document.getElementById('detailApyBadge');
+      if (t.apy) {
+        apyEl.style.display = 'inline-block';
+        apyEl.textContent = `↑ Зарабатывайте до ${t.apy}`;
+      } else {
+        apyEl.style.display = 'none';
+      }
+
+      document.getElementById('detailPrice').textContent = formatCurrencySpace(t.price, state.currency, id === 'eth' ? 2 : 3);
+      const sign = t.change >= 0 ? '+' : '';
+      const cls = t.change >= 0 ? 'pos' : 'neg';
+      document.getElementById('detailChange').innerHTML = `<span class="${cls}">${sign}${formatSpaceNumber(t.change, 2)}%</span>`;
+
+      document.getElementById('detailBalanceAmt').textContent = `${state.hideBalance ? '••••' : formatSpaceNumber(bal)} ${t.symbol}`;
+      document.getElementById('detailBalanceUsd').textContent = formatMoney(bal * t.price);
+      document.getElementById('detailChainTag').textContent = t.network;
+      document.getElementById('btnToggleFav').textContent = state.favorites[id] ? '★' : '☆';
+
+      document.getElementById('detailBuyBtn').onclick = () => {
+        document.getElementById('buyToken').value = id;
+        openSheet('buySheet');
+      };
+      document.getElementById('detailSellBtn').onclick = () => {
+        document.getElementById('swapFrom').value = id;
+        openSheet('swapSheet');
+      };
+
+      renderChart(id, state.activeTimeframe);
+    }
+
+    function renderChart(id, tf) {
+      const t = TOKENS[id];
+      const base = t.price;
+      const points = 32;
+      const vals = [];
+      for (let i = 0; i < points; i++) {
+        const wave = Math.sin(i * 0.45 + tf.length) * 0.012 + Math.cos(i * 0.9) * 0.006;
+        vals.push(base * (1 + wave));
+      }
+      const min = Math.min(...vals);
+      const max = Math.max(...vals);
+      const span = max - min || 1;
+      const coords = vals.map((v, i) => {
+        const x = (i / (points - 1)) * 300 + 8;
+        const y = 168 - ((v - min) / span) * 140;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+      const strokeColor = t.change >= 0 ? '#30d158' : '#ff453a';
+      const labels = [max, (max + min) / 2, min].map((v, idx) => {
+        const y = 28 + idx * 70;
+        const dec = id === 'eth' ? 2 : 5;
+        return `<text x="356" y="${y}" text-anchor="end" fill="#8e8e93" font-size="11">${formatSpaceNumber(v, dec)}</text>`;
+      }).join('');
+
+      document.getElementById('chartSvg').innerHTML = `
+        <polyline fill="none" stroke="${strokeColor}" stroke-width="2.5" points="${coords.join(' ')}" />
+        ${labels}
+      `;
+    }
+
+    function populateTokenSelects(selectId, defaultKey = 'usdt') {
+      const sel = document.getElementById(selectId);
+      sel.innerHTML = Object.keys(TOKENS).map(k => `<option value="${k}">${TOKENS[k].symbol}</option>`).join('');
+      sel.value = defaultKey;
+      if (selectId === 'sendToken') updateSendAvail();
+    }
+
+    function updateSendAvail() {
+      const tok = document.getElementById('sendToken').value;
+      const avail = getActiveWallet().balances[tok] || 0;
+      document.getElementById('sendAvail').textContent = `Доступно: ${formatSpaceNumber(avail)}`;
+    }
+
+    function setMaxSend() {
+      const tok = document.getElementById('sendToken').value;
+      document.getElementById('sendAmount').value = getActiveWallet().balances[tok] || 0;
+    }
+
+    function submitSend() {
+      const tok = document.getElementById('sendToken').value;
+      const amt = parseFloat(document.getElementById('sendAmount').value);
+      const w = getActiveWallet();
+      if (!amt || amt <= 0) return showToast('Введите сумму');
+      if (amt > (w.balances[tok] || 0)) return showToast('Недостаточно средств');
+      w.balances[tok] = +(w.balances[tok] - amt).toFixed(6);
+      state.history.unshift({ title: `Отправлено ${TOKENS[tok].symbol}`, amount: `-${formatSpaceNumber(amt)} ${TOKENS[tok].symbol}`, time: 'Только что' });
+      closeSheet('sendSheet');
+      renderHome();
+      showToast('Отправлено');
+    }
+
+    function submitBuy() {
+      const tok = document.getElementById('buyToken').value;
+      const usd = parseFloat(document.getElementById('buyUsdAmount').value);
+      if (!usd || usd <= 0) return showToast('Введите сумму');
+      const amt = usd / TOKENS[tok].price;
+      const w = getActiveWallet();
+      w.balances[tok] = +((w.balances[tok] || 0) + amt).toFixed(6);
+      state.history.unshift({ title: `Куплено ${TOKENS[tok].symbol}`, amount: `+${formatSpaceNumber(amt, 4)} ${TOKENS[tok].symbol}`, time: 'Только что' });
+      closeSheet('buySheet');
+      renderHome();
+      showToast('Покупка выполнена');
+    }
+
+    function submitSwap() {
+      const fromKey = document.getElementById('swapFrom').value;
+      const toKey = document.getElementById('swapTo').value;
+      const amt = parseFloat(document.getElementById('swapAmount').value);
+      const w = getActiveWallet();
+      if (fromKey === toKey) return showToast('Выберите разные активы');
+      if (!amt || amt <= 0 || amt > (w.balances[fromKey] || 0)) return showToast('Недостаточно средств');
+      const usd = amt * TOKENS[fromKey].price;
+      w.balances[fromKey] = +(w.balances[fromKey] - amt).toFixed(6);
+      w.balances[toKey] = +((w.balances[toKey] || 0) + usd / TOKENS[toKey].price).toFixed(6);
+      state.history.unshift({ title: `Обмен ${TOKENS[fromKey].symbol} → ${TOKENS[toKey].symbol}`, amount: `${formatSpaceNumber(amt, 4)}`, time: 'Только что' });
+      closeSheet('swapSheet');
+      renderHome();
+      showToast('Обмен выполнен');
+    }
+
+    function submitStake() {
+      const pool = document.getElementById('stakePool').value;
+      const amt = parseFloat(document.getElementById('stakeAmount').value);
+      const w = getActiveWallet();
+      if (!amt || amt <= 0 || amt > (w.balances[pool] || 0)) return showToast('Недостаточно средств');
+      w.balances[pool] = +(w.balances[pool] - amt).toFixed(6);
+      state.history.unshift({ title: `Стейкинг ${TOKENS[pool].symbol}`, amount: `${formatSpaceNumber(amt, 4)}`, time: 'Только что' });
+      closeSheet('stakeSheet');
+      renderHome();
+      showToast('Застейкано');
+    }
+
+    function renderHistory() {
+      document.getElementById('historyList').innerHTML = state.history.map(h => `
+        <div class="market-card">
+          <div>
+            <div style="font-weight:600;">${h.title}</div>
+            <div style="color:var(--muted);font-size:13px;">${h.time}</div>
+          </div>
+          <div style="font-weight:600;font-variant-numeric:tabular-nums;">${h.amount}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderManageTokens() {
+      document.getElementById('manageTokensList').innerHTML = Object.keys(TOKENS).map(k => `
+        <div class="card-row" onclick="toggleTokenVis('${k}')">
+          <span>${TOKENS[k].name} (${TOKENS[k].symbol})</span>
+          <span class="badge ${state.visibleTokens[k] ? 'green' : ''}">${state.visibleTokens[k] ? 'Виден' : 'Скрыт'}</span>
+        </div>
+      `).join('');
+    }
+
+    function toggleTokenVis(k) {
+      state.visibleTokens[k] = !state.visibleTokens[k];
+      renderManageTokens();
+      renderHome();
+    }
+
+    function changeCurrency(val) {
+      state.currency = val;
+      renderHome();
+      showToast(`Валюта: ${val}`);
+    }
+
+    function toggleHideBalance() {
+      state.hideBalance = !state.hideBalance;
+      document.getElementById('hideBalanceState').textContent = state.hideBalance ? 'Вкл' : 'Выкл';
+      renderHome();
+    }
+
+    function toggleTheme() {
+      state.lightTheme = !state.lightTheme;
+      document.body.classList.toggle('light', state.lightTheme);
+      document.getElementById('themeState').textContent = state.lightTheme ? 'Вкл' : 'Выкл';
+    }
+
+    function claimReward() {
+      state.history.unshift({ title: 'Награда за активность', amount: '+10 Ω', time: 'Только что' });
+      closeSheet('rewardsSheet');
+      showToast('Бонус +10 Ω начислен');
+    }
+
+    function renderTradingAndBrowser() {
+      document.getElementById('tradingList').innerHTML = Object.keys(TOKENS).map(k => {
+        const t = TOKENS[k];
+        const sign = t.change >= 0 ? '+' : '';
+        return `
+          <div class="market-card" onclick="openTokenDetail('${k}')" style="cursor:pointer;">
+            <div>
+              <div style="font-weight:700;">${t.symbol}</div>
+              <div style="color:var(--muted);font-size:13px;">${t.name}</div>
+            </div>
+            <div style="text-align:right;font-variant-numeric:tabular-nums;">
+              <div style="font-weight:700;">${formatCurrencySpace(t.price, state.currency, k === 'eth' ? 2 : 3)}</div>
+              <div class="${t.change >= 0 ? 'pos' : 'neg'}" style="font-size:13px;">${sign}${formatSpaceNumber(t.change, 2)}%</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const dapps = [
+        { name: 'STON.fi', desc: 'DEX в сети TON' },
+        { name: 'Fragment', desc: 'Номера и юзернеймы' },
+        { name: 'Resistance', desc: 'Сезон наград' },
+        { name: 'Tonstakers', desc: 'Ликвидный стейкинг' }
+      ];
+      document.getElementById('browserGrid').innerHTML = dapps.map(d => `
+        <button class="dapp-card" onclick="showToast('Открыто: ${d.name}')">
+          <div style="font-weight:700;margin-bottom:4px;">${d.name}</div>
+          <div style="color:var(--muted);font-size:13px;">${d.desc}</div>
+        </button>
+      `).join('');
+    }
+
+    // Event bindings
+    document.getElementById('btnWalletPicker').onclick = () => openSheet('walletsSheet');
+    document.getElementById('btnHistory').onclick = () => openSheet('historySheet');
+    document.getElementById('btnSettings').onclick = () => openSheet('settingsSheet');
+    document.getElementById('btnScan').onclick = () => showToast('QR-сканер готов');
+    document.getElementById('btnCopyAddr').onclick = () => {
+      navigator.clipboard?.writeText(getActiveWallet().address).catch(() => {});
+      showToast('Адрес скопирован');
+    };
+    document.getElementById('btnRefreshBalance').onclick = () => {
+      const sp = document.getElementById('refreshSpinner');
+      sp.classList.add('active');
+      setTimeout(() => {
+        sp.classList.remove('active');
+        renderHome();
+        showToast('Баланс обновлён');
+      }, 650);
+    };
+    document.getElementById('btnCloseBanner').onclick = (e) => {
+      e.stopPropagation();
+      document.getElementById('resistanceBanner').style.display = 'none';
+    };
+    document.getElementById('resistanceBanner').onclick = () => openSheet('rewardsSheet');
+    document.getElementById('btnBackFromToken').onclick = () => {
+      document.getElementById('screenToken').classList.remove('active');
+      document.getElementById('screenHome').classList.add('active');
+      document.querySelector('.bottom-nav').style.display = 'grid';
+      renderHome();
+    };
+    document.getElementById('btnToggleFav').onclick = () => {
+      const id = state.activeTokenId;
+      state.favorites[id] = !state.favorites[id];
+      document.getElementById('btnToggleFav').textContent = state.favorites[id] ? '★' : '☆';
+    };
+    document.getElementById('btnEditWallets').onclick = () => {
+      state.editWallets = !state.editWallets;
+      document.getElementById('btnEditWallets').textContent = state.editWallets ? 'Готово' : 'Изменить';
+      renderWalletsSheet();
+    };
+    document.getElementById('btnAddWallet').onclick = () => {
+      const name = prompt('Название кошелька:', 'Новый кошелёк');
+      if (!name) return;
+      state.wallets.push({
+        id: 'w_' + Date.now(),
+        name,
+        badge: 'MULTICHAIN',
+        emoji: '🪙',
+        address: 'UQ' + Math.random().toString(36).slice(2, 10).toUpperCase() + 'NEW',
+        balances: { gram: 0, usdt: 0, eth: 0 }
+      });
+      renderWalletsSheet();
+      renderHome();
+    };
+
+    document.querySelectorAll('[data-open]').forEach(el => {
+      el.addEventListener('click', () => openSheet(el.dataset.open));
+    });
+    document.querySelectorAll('[data-close]').forEach(el => {
+      el.addEventListener('click', () => closeSheet(el.dataset.close));
+    });
+    document.querySelectorAll('.sheet-backdrop').forEach(bg => {
+      bg.addEventListener('click', (e) => {
+        if (e.target === bg) bg.classList.remove('open');
+      });
+    });
+    document.querySelectorAll('.tf-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.activeTimeframe = btn.dataset.tf;
+        renderChart(state.activeTokenId, state.activeTimeframe);
+      });
+    });
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        if (tab === 'home') document.getElementById('screenHome').classList.add('active');
+        if (tab === 'trading') {
+          renderTradingAndBrowser();
+          document.getElementById('screenTrading').classList.add('active');
+        }
+        if (tab === 'browser') {
+          renderTradingAndBrowser();
+          document.getElementById('screenBrowser').classList.add('active');
+        }
+      });
+    });
+
+    renderHome();
+    renderTradingAndBrowser();
+  </script>
+</body>
+</html>
